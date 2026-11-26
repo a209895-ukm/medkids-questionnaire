@@ -4,17 +4,34 @@ Aplikasi web untuk tablet. RA menjalankannya selama 10 hingga 15 minit selepas t
 
 ## Aliran sesi
 
-1. RA: kod peserta, umur, bahasa, boleh membaca sendiri
-2. Pengenalan watak (Aina)
-3. Check-in: sakit (0 hingga 10), gangguan sakit, tidur, perasaan, risau, tenaga
-4. Rajah badan (depan dan belakang)
-5. Permainan tekan (go/no-go): kelajuan asas tekanan, bukan ujian klinikal
-6. Kuiz NF1: 12 soalan, 4 bagi setiap aras. Soalan yang salah diulang sekali di hujung aras
-7. Cerita (selepas kuiz supaya tidak memberi jawapan kuiz) + 2 soalan + "Adakah Aina sama seperti kamu?"
-8. Rasa faham, rasa bersedia
-9. Catatan RA dan simpan
+Soalan dan permainan mini diselang-seli supaya sesi kekal menarik.
 
-Butang ⏹ di penjuru kanan atas menghentikan sesi (perlu PIN RA).
+1. RA: kod peserta, umur, bahasa, boleh membaca sendiri
+2. Pengenalan watak pemandu (Pintar)
+3. Check-in: sakit (0 hingga 10), gangguan sakit, tidur, perasaan, risau, tenaga
+4. 🎮 Tekan Kucing (go/no-go)
+5. Rajah badan (depan dan belakang)
+6. Kuiz NF1 aras 1 (4 soalan)
+7. 🎮 Ingat Bintang (Corsi block-tapping)
+8. Kuiz NF1 aras 2 (4 soalan)
+9. 🎮 Cari Kucing (carian visual)
+10. Kuiz NF1 aras 3 (4 soalan)
+11. Rasa faham, rasa bersedia
+12. Catatan RA dan simpan
+
+Soalan kuiz yang salah diulang sekali di hujung aras yang sama. Butang ⏹ di penjuru kanan atas menghentikan sesi (perlu PIN RA).
+
+## Permainan mini dan skor 1 hingga 10
+
+Skor menerangkan prestasi dalam tugasan itu sahaja. Ia bukan penilaian klinikal. Nilai mentah turut direkod supaya boleh dibandingkan dengan norma umur semasa analisis.
+
+| Permainan | Domain | Rujukan | Skor (1 hingga 10) |
+|---|---|---|---|
+| Tekan Kucing | Perencatan respons dan perhatian | Payne et al. (perencatan respons dan memori kerja spatial dalam NF1); FarmApp, go/no-go pada tablet (PubMed 35332845) | round(10 x ketepatan), minimum 1 |
+| Ingat Bintang | Memori kerja visuospatial | Corsi block-tapping; norma perkembangan: Farrell Pagulayan et al. 2006, doi:10.1080/13803390500350977 | span (urutan terpanjang yang betul sekurang-kurangnya sekali), maksimum 10 |
+| Cari Kucing | Perhatian terpilih dan carian visual | Ujian pembatalan berasaskan D2-R; versi permainan: Attention Robots, JMIR Serious Games 2026, e80441 | round(10 x (jumpa - salah tekan) / sasaran), antara 1 dan 10 |
+
+Skor disimpan sebagai `jenis = permainan` (contoh `skor_ingat_bintang`). Setiap percubaan juga disimpan sebagai baris tersendiri.
 
 ## Data
 
@@ -64,6 +81,6 @@ Audio menggunakan suara sintesis pelayar (Web Speech API). Suara Bahasa Melayu b
 
 ## Batasan v0
 
-- Cerita dan watak ialah contoh sementara.
+- Watak pemandu dan ikon ialah sementara.
 - Ikon ialah emoji, belum ilustrasi sebenar.
 - Item `review: true` belum disemak oleh pakar.

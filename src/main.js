@@ -1,5 +1,6 @@
 import './style.css';
-import { CONFIG, CHARACTER, UI, CHECKIN, BODY_REGIONS, QUIZ, STORY, CLOSING, GONOGO } from './content.js';
+import { CONFIG, CHARACTER, UI, CHECKIN, BODY_REGIONS, QUIZ, CLOSING, GAMES } from './content.js';
+const GONOGO = GAMES.gonogo;
 import { Store } from './store.js';
 
 const app = document.getElementById('app');
@@ -117,12 +118,17 @@ async function setupScreen() {
 
 async function runSession() {
   try {
+    // questions and mini-games alternate so the session stays interesting
     await introScreen();
     await checkinScreens();
+    await goNoGo();
     await bodyMapScreen();
-    if (CONFIG.enableGoNoGo) await goNoGo();
-    await quizBlocks();
-    await storyScreens();
+    await quizIntro();
+    await quizLevel(1);
+    await corsiGame();
+    await quizLevel(2);
+    await searchGame();
+    await quizLevel(3);
     await closingScreens();
     finishSession();
   } catch (e) {
@@ -200,16 +206,23 @@ async function bodyMapScreen() {
 
 // ---------- go/no-go baseline (tap speed, not a clinical test) ----------
 async function goNoGo() {
-  render(`<div class="card center">${charLine(t(UI.gonogoIntro))}
+  render(`<div class="card center"><h2>🎮 ${esc(t(GONOGO.title))}</h2>${charLine(t(GONOGO.intro))}
     <div class="gng-demo"><span>${GONOGO.go} 👆</span><span>${GONOGO.nogo} ✋</span></div>
     <button class="big" id="n">${t(UI.practice)}</button></div>`);
-  speak(t(UI.gonogoIntro));
+  speak(t(GONOGO.intro));
   await click(document.getElementById('n')); stopAudio(); checkStop();
   await gngRun(GONOGO.practice, true);
   render(`<div class="card center">${charLine(t(UI.realGame))}<button class="big" id="n">${t(UI.start)}</button></div>`);
   speak(t(UI.realGame));
   await click(document.getElementById('n')); stopAudio(); checkStop();
-  await gngRun(GONOGO.trials, false);
+  const res = await gngRun(GONOGO.trials, false);
+  const acc = res.filter((r) => r.correct).length / res.length;
+  const goRts = res.filter((r) => r.go && r.rt !== null).map((r) => r.rt).sort((a, b) => a - b);
+  const med = goRts.length ? goRts[Math.floor(goRts.length / 2)] : '';
+  row('permainan', 'skor_tekan_kucing', Math.max(1, Math.round(10 * acc)), {
+    rt_ms: med,
+    catatan: `ketepatan=${Math.round(acc * 100)}%; go_betul=${res.filter((r) => r.go && r.correct).length}/${res.filter((r) => r.go).length}; nogo_betul=${res.filter((r) => !r.go && r.correct).length}/${res.filter((r) => !r.go).length}; median_rt_go=${med}`,
+  });
 }
 
 async function gngRun(n, practice) {
@@ -217,6 +230,7 @@ async function gngRun(n, practice) {
   const seq = shuffle([...Array(nGo).fill(true), ...Array(n - nGo).fill(false)]);
   render(`<div class="gng" id="pad"><div class="stim" id="stim"></div></div>`);
   const pad = document.getElementById('pad'); const stim = document.getElementById('stim');
+  const out = [];
   for (let i = 0; i < seq.length; i++) {
     checkStop();
     const go = seq[i];
@@ -234,8 +248,10 @@ async function gngRun(n, practice) {
     if (!practice) {
       row('gonogo', `T${pad2(i + 1)}`, correct ? 1 : 0, { rt_ms: tapped ?? '', catatan: go ? 'go' : 'nogo' });
     }
+    out.push({ go, rt: tapped, correct });
     await sleep(250);
   }
+  return out;
 }
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -314,35 +330,116 @@ async function askItem(item, { jenis, attempt }) {
   return correct;
 }
 
-async function quizBlocks() {
+async function quizIntro() {
   render(`<div class="card center">${charLine(t(UI.quizIntro))}<button class="big" id="n">${t(UI.start)}</button></div>`);
   speak(t(UI.quizIntro));
   await click(document.getElementById('n')); stopAudio(); checkStop();
-  for (const lvl of [1, 2, 3]) {
-    const items = QUIZ.filter((q) => q.aras === lvl);
-    const retry = [];
-    for (const it of items) if (!(await askItem(it, { jenis: 'kuiz', attempt: 1 }))) retry.push(it);
-    for (const it of retry) await askItem(it, { jenis: 'kuiz', attempt: 2 }); // asked once more at the end of the block
-  }
 }
 
-// ---------- story (after the quiz, so it does not give away quiz answers) ----------
-async function storyScreens() {
-  const text = t(STORY.panel.text);
-  render(`<div class="card center story">
-      <p class="muted">${esc(t(UI.storyIntro))}</p>
-      <div class="scene">${STORY.panel.icon}</div>
-      <p class="storytext">${esc(text)} <button class="icon" id="rep">🔊</button></p>
-      <button class="big" id="n">${t(UI.next)}</button></div>`);
-  let replays = 0;
-  document.getElementById('rep').onclick = () => { replays++; speak(text); };
-  speak(t(UI.storyIntro) + ' ' + text);
-  const t0 = performance.now();
+async function quizLevel(lvl) {
+  const items = QUIZ.filter((q) => q.aras === lvl);
+  const retry = [];
+  for (const it of items) if (!(await askItem(it, { jenis: 'kuiz', attempt: 1 }))) retry.push(it);
+  for (const it of retry) await askItem(it, { jenis: 'kuiz', attempt: 2 }); // asked once more at the end of the level
+}
+
+// ---------- mini-game: Ingat Bintang (Corsi block-tapping) ----------
+async function gameIntro(g, extra = '') {
+  render(`<div class="card center"><h2>🎮 ${esc(t(g.title))}</h2>${charLine(t(g.intro))}${extra}
+    <button class="big" id="n">${t(UI.start)}</button></div>`);
+  speak(t(g.intro));
   await click(document.getElementById('n')); stopAudio(); checkStop();
-  row('cerita', 'panel_1', '', { rt_ms: Math.round(performance.now() - t0), ulang_audio: replays });
-  for (const q of STORY.questions) await askItem(q, { jenis: 'cerita', attempt: 1 });
-  const r = await scaleQuestion(t(STORY.relate.q), STORY.relate.scale);
-  row('cerita', STORY.relate.id, r.v, { rt_ms: r.rt, ulang_audio: r.replays });
+}
+
+function corsiBoard() {
+  const G = GAMES.corsi;
+  render(`<div class="card center"><p class="q" id="cmsg">👀</p>
+    <div class="board" id="board">${G.blocks.map((b, i) =>
+      `<button class="blk" data-i="${i}" style="left:${b[0]}%;top:${b[1]}%" disabled></button>`).join('')}</div></div>`);
+  return [...document.querySelectorAll('.blk')];
+}
+
+async function corsiTrial(len, practice) {
+  const G = GAMES.corsi;
+  const blks = corsiBoard();
+  const msg = document.getElementById('cmsg');
+  const seq = shuffle([...Array(G.blocks.length).keys()]).slice(0, len);
+  await sleep(600);
+  for (const i of seq) {
+    checkStop();
+    blks[i].classList.add('lit'); await sleep(G.litMs);
+    blks[i].classList.remove('lit'); await sleep(G.gapMs);
+  }
+  msg.textContent = t(G.yourTurn); speak(t(G.yourTurn));
+  blks.forEach((b) => (b.disabled = false));
+  const t0 = performance.now();
+  const resp = await new Promise((res) => {
+    const got = [];
+    blks.forEach((b) => (b.onclick = () => {
+      const i = +b.dataset.i; got.push(i);
+      b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 250);
+      if (got.length === seq.length) res(got);
+    }));
+  });
+  stopAudio(); checkStop();
+  const ok = resp.every((v, k) => v === seq[k]);
+  if (!practice) {
+    row('ingat_bintang', `panjang${len}`, ok ? 1 : 0, {
+      rt_ms: Math.round(performance.now() - t0), aras: len, catatan: `urutan=${seq.join('-')}; jawapan=${resp.join('-')}`,
+    });
+  }
+  msg.textContent = ok ? '🌟' : '👍'; await sleep(700);
+  return ok;
+}
+
+async function corsiGame() {
+  const G = GAMES.corsi;
+  await gameIntro(G);
+  await corsiTrial(2, true); // practice
+  let span = 0;
+  for (let len = G.startLen; len <= G.maxLen; len++) {
+    let passed = 0;
+    for (let k = 0; k < G.triesPerLen; k++) if (await corsiTrial(len, false)) passed++;
+    if (passed === 0) break;
+    span = len;
+  }
+  row('permainan', 'skor_ingat_bintang', Math.max(1, Math.min(10, span)), { catatan: `span=${span}` });
+}
+
+// ---------- mini-game: Cari Kucing (visual search / cancellation) ----------
+async function searchGame() {
+  const G = GAMES.search;
+  await gameIntro(G);
+  const cells = shuffle([
+    ...Array(G.targets).fill(G.target),
+    ...Array(G.cells - G.targets).fill(0).map((_, i) => G.distractors[i % G.distractors.length]),
+  ]);
+  render(`<div class="card center"><p class="q">${esc(t(G.title))} <span id="found">0</span>/${G.targets}</p>
+    <div class="grid" id="grid">${cells.map((c, i) => `<button class="cell" data-i="${i}">${c}</button>`).join('')}</div>
+    <button class="big" id="done">${t(UI.done)}</button>
+    <div class="timer"><div id="bar"></div></div></div>`);
+  const bar = document.getElementById('bar');
+  bar.style.transition = `width ${G.limitMs}ms linear`; requestAnimationFrame(() => (bar.style.width = '0%'));
+  let hits = 0, wrong = 0;
+  const t0 = performance.now();
+  await new Promise((res) => {
+    const tm = setTimeout(res, G.limitMs);
+    const end = () => { clearTimeout(tm); res(); };
+    document.getElementById('done').onclick = end;
+    document.querySelectorAll('.cell').forEach((b) => (b.onclick = () => {
+      if (b.classList.contains('hit')) return;
+      if (cells[+b.dataset.i] === G.target) {
+        b.classList.add('hit'); hits++; document.getElementById('found').textContent = hits;
+        if (hits === G.targets) setTimeout(end, 400);
+      } else { wrong++; b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 300); }
+    }));
+    const iv = setInterval(() => { if (stopRequested) { clearInterval(iv); end(); } }, 300);
+  });
+  checkStop();
+  const ms = Math.round(performance.now() - t0);
+  const skor = Math.max(1, Math.min(10, Math.round(10 * (hits - wrong) / G.targets)));
+  row('cari_kucing', 'hasil', hits, { rt_ms: ms, catatan: `sasaran=${G.targets}; salah_tekan=${wrong}; masa_ms=${ms}` });
+  row('permainan', 'skor_cari_kucing', skor, { catatan: `jumpa=${hits}/${G.targets}; salah_tekan=${wrong}` });
 }
 
 async function closingScreens() {

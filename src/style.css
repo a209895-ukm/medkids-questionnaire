@@ -89,3 +89,14 @@ button:disabled { opacity: .45; cursor: default; }
   .q { font-size: 24px; }
   .bodies svg { height: 260px; }
 }
+
+.board { position: relative; width: min(640px, 100%); aspect-ratio: 4 / 3; margin: 0 auto; background: #f3faf8; border-radius: 24px; }
+.blk { position: absolute; width: 14%; aspect-ratio: 1; border-radius: 16px; background: #7bb7e0; transform: translate(0, 0); transition: background .1s; }
+.blk:disabled { opacity: 1; cursor: default; }
+.blk.lit { background: #ffd166; box-shadow: 0 0 0 6px rgba(255, 209, 102, .5); }
+.blk.tap { background: #3a9d8f; }
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; max-width: 720px; margin: 0 auto; }
+.cell { font-size: 52px; background: #f3faf8; border: 3px solid #d5ebe6; border-radius: 18px; aspect-ratio: 1; }
+.cell.hit { background: #c9f0d8; border-color: #3a9d8f; }
+.cell.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }

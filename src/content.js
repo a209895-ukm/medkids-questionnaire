@@ -6,13 +6,12 @@ export const CONFIG = {
   bankVersion: '0.1',
   adminPin: '2468', // change before handing the tablet to the RA
   timeoutMs: { 1: 20000, 2: 25000, 3: 30000 },
-  enableGoNoGo: true,
   audio: true,
 };
 
 export const CHARACTER = {
-  name: 'Aina',
-  icon: '👧🏻',
+  name: 'Pintar',
+  icon: '🤖',
 };
 
 export const UI = {
@@ -38,7 +37,6 @@ export const UI = {
     ms: `Kawan-kawan ${CHARACTER.name} ada beberapa soalan. Jom bantu ${CHARACTER.name} jawab!`,
     en: `${CHARACTER.name}'s friends have some questions. Let's help ${CHARACTER.name} answer them!`,
   },
-  storyIntro: { ms: `Sekarang, dengar cerita tentang ${CHARACTER.name}.`, en: `Now, listen to a story about ${CHARACTER.name}.` },
   closingIntro: { ms: 'Dua soalan terakhir!', en: 'Two last questions!' },
   gonogoIntro: {
     ms: 'Jom main permainan! Tekan skrin apabila kucing muncul. Jangan tekan apabila anjing muncul.',
@@ -170,7 +168,7 @@ export const QUIZ = [
       { id: 'darah', icon: '🩸', ms: 'Mengambil darah', en: 'To take blood' },
       { id: 'cermin', icon: '👓', ms: 'Menguji penglihatan', en: 'To test eyesight' },
     ],
-    q: { ms: 'Aina perlu buat MRI. Apakah tujuan MRI?', en: 'Aina needs an MRI. What is an MRI for?' },
+    q: { ms: 'Sara perlu buat MRI. Apakah tujuan MRI?', en: 'Sara needs an MRI. What is an MRI for?' },
     hint: { ms: 'MRI ialah sejenis kamera yang besar.', en: 'An MRI is a kind of big camera.' },
     explain: { ms: 'MRI mengambil gambar bahagian dalam badan supaya doktor dapat melihatnya. Ia tidak sakit.', en: 'An MRI takes pictures of the inside of the body so the doctor can see it. It does not hurt.' } },
   { id: 'L3-02', aras: 3, topic: 'jawab_kawan', correct: 'nf1',
@@ -205,41 +203,6 @@ export const QUIZ = [
     explain: { ms: 'Ramai kanak-kanak dengan NF1 perlukan bantuan tambahan untuk belajar. Beritahu guru atau ibu bapa supaya mereka boleh membantu.', en: 'Many children with NF1 need extra help with learning. Tell a teacher or parent so they can help.' } },
 ];
 
-// ---------- Story (PLACEHOLDER: replace with Tan's story) ----------
-export const STORY = {
-  panel: {
-    icon: '👧🏻🎨',
-    text: {
-      ms: 'Ini Aina. Dia berumur 9 tahun dan suka melukis. Aina ada NF1, jadi ada tompok coklat cair pada tangannya. Minggu depan, Aina akan berjumpa doktor untuk pemeriksaan mata. Aina rasa sedikit risau, jadi dia bertanya kepada ibunya. Ibu kata pemeriksaan itu tidak sakit, dan doktor hanya mahu memastikan mata Aina sihat.',
-      en: 'This is Aina. She is 9 years old and loves drawing. Aina has NF1, so she has light brown spots on her hand. Next week, Aina will see the doctor for an eye check-up. Aina feels a little worried, so she asks her mother. Her mother says the check-up does not hurt, and the doctor just wants to make sure Aina\'s eyes are healthy.',
-    },
-  },
-  questions: [
-    { id: 'S-01', aras: 1, topic: 'cerita_hobi', correct: 'lukis',
-      options: [
-        { id: 'lukis', icon: '🎨', ms: 'Melukis', en: 'Drawing' },
-        { id: 'renang', icon: '🏊', ms: 'Berenang', en: 'Swimming' },
-      ],
-      q: { ms: 'Apa yang Aina suka buat?', en: 'What does Aina like to do?' },
-      hint: { ms: 'Aina suka menggunakan pensel warna.', en: 'Aina likes using coloured pencils.' },
-      explain: { ms: 'Aina suka melukis.', en: 'Aina loves drawing.' } },
-    { id: 'S-02', aras: 2, topic: 'cerita_doktor', correct: 'mata',
-      options: [
-        { id: 'mata', icon: '👁️', ms: 'Pemeriksaan mata', en: 'An eye check-up' },
-        { id: 'selsema', icon: '🤧', ms: 'Ambil ubat selsema', en: 'To get cold medicine' },
-        { id: 'main', icon: '🧸', ms: 'Bermain', en: 'To play' },
-      ],
-      q: { ms: 'Kenapa Aina akan berjumpa doktor minggu depan?', en: 'Why will Aina see the doctor next week?' },
-      hint: { ms: 'Ia berkaitan dengan mata.', en: 'It is about her eyes.' },
-      explain: { ms: 'Aina akan berjumpa doktor untuk pemeriksaan mata.', en: 'Aina will see the doctor for an eye check-up.' } },
-  ],
-  relate: {
-    id: 'sama_seperti_saya',
-    q: { ms: 'Adakah Aina sama seperti kamu?', en: 'Is Aina like you?' },
-    scale: five(['🙅', '🤏', '🤔', '🙂', '🤝'], { ms: 'Tidak langsung', en: 'Not at all' }, { ms: 'Sangat sama', en: 'Very much' }),
-  },
-};
-
 // ---------- Closing ----------
 export const CLOSING = [
   { id: 'faham', q: { ms: 'Adakah kamu faham apa yang kamu belajar tadi?', en: 'Did you understand what you learned today?' },
@@ -252,4 +215,42 @@ export const CLOSING = [
     scale: five(['▁', '▂', '▄', '▆', '█'], { ms: 'Tidak bersedia', en: 'Not ready' }, { ms: 'Sangat bersedia', en: 'Very ready' }) },
 ];
 
-export const GONOGO = { go: '🐱', nogo: '🐶', trials: 20, goRatio: 0.7, practice: 4, showMs: 1200, gapMs: [700, 1200] };
+
+// ---------- Mini-games ----------
+// Each game gives raw measures plus a 1 to 10 task score (skor). The skor describes
+// performance on this task only. It is not a clinical rating. Compare raw values
+// with the age norms in the references during analysis, not in the app.
+export const GAMES = {
+  // Response inhibition and attention. Children with NF1 show weaker response
+  // inhibition and spatial working memory than typically developing peers
+  // (Payne et al., Dev Med Child Neurol). Go/no-go on a tablet: FarmApp
+  // (PubMed 35332845).
+  // skor = round(10 x accuracy over all trials), minimum 1.
+  gonogo: {
+    go: '🐱', nogo: '🐶', trials: 20, goRatio: 0.7, practice: 4, showMs: 1200, gapMs: [700, 1200],
+    title: { ms: 'Tekan Kucing', en: 'Tap the Cat' },
+    intro: { ms: 'Tekan skrin apabila kucing muncul. Jangan tekan apabila anjing muncul.', en: "Tap the screen when the cat appears. Don't tap when the dog appears." },
+  },
+  // Visuospatial working memory: Corsi block-tapping task. Developmental norms
+  // from grade 1 (about 7 years) to grade 8 (about 14 years): Farrell Pagulayan
+  // et al. 2006, J Clin Exp Neuropsychol, doi:10.1080/13803390500350977.
+  // Span = longest sequence recalled correctly at least once (2 tries per length).
+  // skor = span (span already falls on a 1 to 9 scale), capped at 10.
+  corsi: {
+    startLen: 2, maxLen: 9, triesPerLen: 2, litMs: 700, gapMs: 300,
+    // irregular block layout (percent of the board), similar to the original board
+    blocks: [[10, 18], [40, 6], [72, 12], [22, 44], [54, 36], [84, 42], [8, 76], [42, 70], [74, 78]],
+    title: { ms: 'Ingat Bintang', en: 'Remember the Stars' },
+    intro: { ms: 'Perhatikan kotak yang menyala. Kemudian tekan kotak itu mengikut susunan yang sama.', en: 'Watch the boxes light up. Then tap them in the same order.' },
+    yourTurn: { ms: 'Giliran kamu!', en: 'Your turn!' },
+  },
+  // Selective attention and visual search (cancellation task). Game versions of
+  // the D2-R attention test have been compared with the D2-R itself
+  // (Attention Robots, JMIR Serious Games 2026, e80441).
+  // skor = round(10 x (hits - wrong taps) / targets), between 1 and 10.
+  search: {
+    target: '🐱', distractors: ['🐯', '🦊', '🐶', '🐰'], cells: 24, targets: 8, limitMs: 30000,
+    title: { ms: 'Cari Kucing', en: 'Find the Cats' },
+    intro: { ms: 'Cari dan tekan semua kucing secepat mungkin. Tekan Siap apabila sudah habis.', en: 'Find and tap all the cats as fast as you can. Tap Done when you have found them all.' },
+  },
+};
